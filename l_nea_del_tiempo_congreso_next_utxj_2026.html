@@ -1,0 +1,564 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Mi Ruta NEXT UTXJ 2026 - Línea del Tiempo</title>
+  <!-- Fuente moderna 'Inter' desde Google Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+
+  <style>
+    /* ==========================================================
+       1. VARIABLES DE COLOR Y ESTILOS BASE (Fáciles de modificar)
+       ========================================================== */
+    :root {
+      --bg-color: #f1f5f9;          /* Fondo gris pizarra muy suave */
+      --card-bg: #ffffff;           /* Fondo blanco para las tarjetas */
+      --text-main: #0f172a;         /* Texto principal oscuro */
+      --text-muted: #475569;        /* Texto secundario */
+      --line-color: #cbd5e1;        /* Color de la línea vertical */
+      --primary: #4f46e5;           /* Azul índigo principal */
+      --primary-hover: #4338ca;
+
+      /* Colores distintivos por día */
+      --color-lunes: #4f46e5;       /* Índigo */
+      --color-martes: #0d9488;      /* Verde azulado (Teal) */
+      --color-miercoles: #0284c7;   /* Azul cielo */
+      --color-jueves: #d97706;      /* Ámbar / Dorado */
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: 'Inter', sans-serif;
+      background-color: var(--bg-color);
+      color: var(--text-main);
+      line-height: 1.6;
+      padding: 2rem 1rem;
+    }
+
+    /* Contenedor principal centrado */
+    .container {
+      max-width: 960px;
+      margin: 0 auto;
+    }
+
+    /* ==========================================================
+       2. ENCABEZADO Y BOTONES DE FILTRO
+       ========================================================== */
+    header {
+      text-align: center;
+      margin-bottom: 2.5rem;
+    }
+
+    .badge-evento {
+      display: inline-block;
+      background-color: #e0e7ff;
+      color: var(--primary);
+      font-weight: 600;
+      font-size: 0.85rem;
+      padding: 0.35rem 0.9rem;
+      border-radius: 999px;
+      margin-bottom: 0.75rem;
+    }
+
+    header h1 {
+      font-size: 2rem;
+      font-weight: 700;
+      color: var(--text-main);
+      margin-bottom: 0.5rem;
+    }
+
+    header p {
+      color: var(--text-muted);
+      font-size: 1rem;
+      max-width: 600px;
+      margin: 0 auto;
+    }
+
+    /* Barra de filtros por día */
+    .filtros {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 0.6rem;
+      margin-bottom: 3rem;
+    }
+
+    .btn-filtro {
+      background-color: var(--card-bg);
+      color: var(--text-muted);
+      border: 1px solid #e2e8f0;
+      padding: 0.6rem 1.2rem;
+      border-radius: 999px;
+      font-family: inherit;
+      font-size: 0.9rem;
+      font-weight: 500;
+      cursor: pointer;
+      transition: all 0.2s ease;
+      box-shadow: 0 1px 2px rgba(0, 0, 0, 0.04);
+    }
+
+    .btn-filtro:hover {
+      border-color: var(--primary);
+      color: var(--primary);
+    }
+
+    /* Clase que marca el botón activo */
+    .btn-filtro.activo {
+      background-color: var(--primary);
+      color: #ffffff;
+      border-color: var(--primary);
+      box-shadow: 0 4px 10px rgba(79, 70, 229, 0.25);
+    }
+
+    /* ==========================================================
+       3. ESTRUCTURA DE LA LÍNEA DEL TIEMPO (TIMELINE)
+       ========================================================== */
+    .timeline {
+      position: relative;
+      padding: 1rem 0;
+    }
+
+    /* Línea vertical central */
+    .timeline::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      bottom: 0;
+      left: 50%;
+      width: 4px;
+      background-color: var(--line-color);
+      transform: translateX(-50%);
+      border-radius: 4px;
+    }
+
+    /* Cada elemento (evento) de la línea del tiempo */
+    .timeline-item {
+      position: relative;
+      width: 50%;
+      padding: 0 2.5rem 2.5rem 0;
+      opacity: 0;
+      transform: translateY(15px);
+      animation: aparecer 0.4s ease forwards;
+    }
+
+    /* Elementos pares van a la derecha */
+    .timeline-item:nth-child(even) {
+      margin-left: 50%;
+      padding: 0 0 2.5rem 2.5rem;
+    }
+
+    @keyframes aparecer {
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    /* Punto indicador sobre la línea */
+    .timeline-dot {
+      position: absolute;
+      top: 1.25rem;
+      right: -10px;
+      width: 20px;
+      height: 20px;
+      border-radius: 50%;
+      background-color: var(--primary);
+      border: 4px solid var(--bg-color);
+      box-shadow: 0 0 0 2px var(--primary);
+      z-index: 2;
+    }
+
+    /* Ajuste del punto para elementos de la derecha */
+    .timeline-item:nth-child(even) .timeline-dot {
+      left: -10px;
+      right: auto;
+    }
+
+    /* ==========================================================
+       4. TARJETAS DE EVENTO Y APUNTES DESPLEGABLES
+       ========================================================== */
+    .card {
+      background-color: var(--card-bg);
+      border-radius: 1rem;
+      padding: 1.5rem;
+      box-shadow: 0 4px 15px rgba(15, 23, 42, 0.06);
+      border: 1px solid #e2e8f0;
+      transition: transform 0.2s ease, box-shadow 0.2s ease;
+    }
+
+    .card:hover {
+      transform: translateY(-3px);
+      box-shadow: 0 10px 25px rgba(15, 23, 42, 0.1);
+    }
+
+    .card-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 0.5rem;
+      margin-bottom: 0.75rem;
+    }
+
+    .fecha-tag {
+      font-size: 0.8rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.03em;
+      padding: 0.25rem 0.75rem;
+      border-radius: 0.5rem;
+      color: #ffffff;
+    }
+
+    .horario {
+      font-size: 0.85rem;
+      font-weight: 600;
+      color: var(--text-muted);
+    }
+
+    .modalidad {
+      display: inline-block;
+      font-size: 0.8rem;
+      color: var(--text-muted);
+      background-color: #f8fafc;
+      border: 1px solid #e2e8f0;
+      padding: 0.2rem 0.6rem;
+      border-radius: 0.4rem;
+      margin-bottom: 0.75rem;
+    }
+
+    .card h3 {
+      font-size: 1.15rem;
+      font-weight: 700;
+      color: var(--text-main);
+      margin-bottom: 0.5rem;
+    }
+
+    .ponente {
+      font-size: 0.9rem;
+      color: var(--text-muted);
+      margin-bottom: 1.1rem;
+    }
+
+    .ponente strong {
+      color: var(--text-main);
+    }
+
+    /* Botón para abrir/cerrar apuntes */
+    .btn-apuntes {
+      background-color: #f1f5f9;
+      color: var(--text-main);
+      border: none;
+      padding: 0.55rem 1rem;
+      border-radius: 0.6rem;
+      font-family: inherit;
+      font-size: 0.85rem;
+      font-weight: 600;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 0.4rem;
+      transition: background-color 0.2s ease;
+    }
+
+    .btn-apuntes:hover {
+      background-color: #e2e8f0;
+    }
+
+    /* Caja oculta por defecto con los apuntes de la libreta */
+    .apuntes-box {
+      max-height: 0;
+      overflow: hidden;
+      transition: max-height 0.35s ease, margin-top 0.35s ease, padding 0.35s ease;
+      background-color: #f8fafc;
+      border-left: 4px solid var(--primary);
+      border-radius: 0 0.5rem 0.5rem 0;
+      padding: 0 1rem;
+    }
+
+    /* Clase que se agrega con JS al hacer clic */
+    .apuntes-box.abierto {
+      max-height: 300px;
+      margin-top: 1rem;
+      padding: 0.9rem 1rem;
+    }
+
+    .apuntes-box p {
+      font-size: 0.9rem;
+      color: #334155;
+    }
+
+    /* Colores dinámicos según el día */
+    .dia-lunes .fecha-tag, .dia-lunes .timeline-dot { background-color: var(--color-lunes); }
+    .dia-lunes .timeline-dot { box-shadow: 0 0 0 2px var(--color-lunes); }
+    .dia-lunes .apuntes-box { border-left-color: var(--color-lunes); }
+
+    .dia-martes .fecha-tag, .dia-martes .timeline-dot { background-color: var(--color-martes); }
+    .dia-martes .timeline-dot { box-shadow: 0 0 0 2px var(--color-martes); }
+    .dia-martes .apuntes-box { border-left-color: var(--color-martes); }
+
+    .dia-miercoles .fecha-tag, .dia-miercoles .timeline-dot { background-color: var(--color-miercoles); }
+    .dia-miercoles .timeline-dot { box-shadow: 0 0 0 2px var(--color-miercoles); }
+    .dia-miercoles .apuntes-box { border-left-color: var(--color-miercoles); }
+
+    .dia-jueves .fecha-tag, .dia-jueves .timeline-dot { background-color: var(--color-jueves); }
+    .dia-jueves .timeline-dot { box-shadow: 0 0 0 2px var(--color-jueves); }
+    .dia-jueves .apuntes-box { border-left-color: var(--color-jueves); }
+
+    /* ==========================================================
+       5. DISEÑO RESPONSIVO PARA CELULARES Y TABLETS
+       ========================================================== */
+    @media (max-width: 768px) {
+      header h1 {
+        font-size: 1.6rem;
+      }
+
+      /* Movemos la línea vertical al lado izquierdo */
+      .timeline::before {
+        left: 16px;
+      }
+
+      /* Todas las tarjetas ocupan el 100% hacia la derecha */
+      .timeline-item,
+      .timeline-item:nth-child(even) {
+        width: 100%;
+        margin-left: 0;
+        padding: 0 0 2rem 3rem;
+      }
+
+      /* Todos los puntos alineados sobre la línea izquierda */
+      .timeline-dot,
+      .timeline-item:nth-child(even) .timeline-dot {
+        left: 6px;
+        right: auto;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <div class="container">
+    <!-- Encabezado -->
+    <header>
+      <span class="badge-evento">Congreso Internacional NEXT UTXJ 2026</span>
+      <h1>Mi Línea del Tiempo y Apuntes</h1>
+      <p>Recorrido cronológico por las conferencias y talleres seleccionados del 23 al 26 de noviembre, con notas clave de libreta.</p>
+    </header>
+
+    <!-- Botones de filtro por día -->
+    <nav class="filtros" id="contenedor-filtros">
+      <button class="btn-filtro activo" data-dia="todos">Todos (9)</button>
+      <button class="btn-filtro" data-dia="Lunes 23">Lunes 23</button>
+      <button class="btn-filtro" data-dia="Martes 24">Martes 24</button>
+      <button class="btn-filtro" data-dia="Miércoles 25">Miércoles 25</button>
+      <button class="btn-filtro" data-dia="Jueves 26">Jueves 26</button>
+    </nav>
+
+    <!-- Contenedor donde JavaScript dibujará la línea del tiempo -->
+    <main class="timeline" id="timeline-contenedor"></main>
+  </div>
+
+  <script>
+    /* =================================================================
+       1. BASE DE DATOS EN JAVASCRIPT (Arreglo de objetos)
+       Cada objeto representa una conferencia o taller de tu libreta.
+       ================================================================= */
+    const eventosCongreso = [
+      {
+        diaFiltro: "Lunes 23",
+        claseColor: "dia-lunes",
+        fecha: "Lunes 23 de Noviembre",
+        horario: "09:00 - 10:00 a.m.",
+        modalidad: "Virtual",
+        titulo: "De las Palabras a la Inteligencia Artificial: PLN en Español",
+        ponente: "Dr. Víctor Giovanni Morales Trujillo",
+        apuntes: "Procesamiento de Lenguaje Natural (PLN), aplicaciones multidisciplinarias y detección/identificación de patrones."
+      },
+      {
+        diaFiltro: "Lunes 23",
+        claseColor: "dia-lunes",
+        fecha: "Lunes 23 de Noviembre",
+        horario: "10:00 - 11:00 a.m.",
+        modalidad: "Virtual",
+        titulo: "Innovación digital con Inteligencia Artificial responsable e inclusiva",
+        ponente: "Dra. Yenny Villuendas-Rey",
+        apuntes: "Uso ético y criterio, auditoría de salida, validación del producto, sesgos y fallo en datos buenos, normativas y estándares."
+      },
+      {
+        diaFiltro: "Lunes 23",
+        claseColor: "dia-lunes",
+        fecha: "Lunes 23 de Noviembre",
+        horario: "11:00 a.m. - 12:00 p.m.",
+        modalidad: "Virtual",
+        titulo: "No se acabó el futuro: cómo trabajar con IA, LLMs y agentes sin quedarte atrás",
+        ponente: "Mtra. Erika Vilches González (Microsoft)",
+        apuntes: "Exposición de empleos (26-38%) por implementación de IA, cambio de rol profesional, supervisión humana y evitar el estancamiento."
+      },
+      {
+        diaFiltro: "Martes 24",
+        claseColor: "dia-martes",
+        fecha: "Martes 24 de Noviembre",
+        horario: "09:00 a.m. - 01:00 p.m.",
+        modalidad: "Taller Presencial - Lab 1",
+        titulo: "Construcciones de aplicaciones Web modernas con Django y MySQL",
+        ponente: "Dr. Franco Rojas López",
+        apuntes: "Entornos virtuales aislados (python -m venv .venv), modelos en Django (class/variables como columnas) e índices en MySQL para búsqueda acelerada."
+      },
+      {
+        diaFiltro: "Miércoles 25",
+        claseColor: "dia-miercoles",
+        fecha: "Miércoles 25 de Noviembre",
+        horario: "09:00 - 09:50 a.m.",
+        modalidad: "Presencial - Centro Cultural Xicotepec",
+        titulo: "Análisis de la marcha humana basado en inteligencia artificial y ambientes virtuales",
+        ponente: "Dr. Juan Carlos González Islas",
+        apuntes: "Ponencia 1: Escalabilidad, escasez de datos, niveles de maduración tecnológica (TRL) y propiedad intelectual (patente y derechos de autor)."
+      },
+      {
+        diaFiltro: "Miércoles 25",
+        claseColor: "dia-miercoles",
+        fecha: "Miércoles 25 de Noviembre",
+        horario: "09:50 - 10:40 a.m.",
+        modalidad: "Presencial - Centro Cultural Xicotepec",
+        titulo: "Estado Actual de la Inteligencia Artificial",
+        ponente: "Dr. Félix Agustín Castro Espinoza",
+        apuntes: "Evolución histórica de la IA (1958), algoritmos bioinspirados, aprendizaje automatizado (Machine Learning) y datos fidedignos especializados."
+      },
+      {
+        diaFiltro: "Miércoles 25",
+        claseColor: "dia-miercoles",
+        fecha: "Miércoles 25 de Noviembre",
+        horario: "10:40 - 11:30 a.m.",
+        modalidad: "Presencial - Centro Cultural Xicotepec",
+        titulo: "Conectar, proteger y evolucionar: seguridad informática en la era de la inteligencia artificial",
+        ponente: "Ing. Sergio Cruz Molina",
+        apuntes: "Ponencia 3: Modelo OSI, cifrado TLS (HTTP a HTTPS), prevención de phishing y suplantación de identidad, relación amenaza-debilidad-impacto y gestión de permisos."
+      },
+      {
+        diaFiltro: "Miércoles 25",
+        claseColor: "dia-miercoles",
+        fecha: "Miércoles 25 de Noviembre",
+        horario: "12:00 - 12:50 p.m.",
+        modalidad: "Presencial - Centro Cultural Xicotepec",
+        titulo: "Machine Learning: aplicaciones en la salud",
+        ponente: "Dra. Abril Valeria Uriarte Arcia",
+        apuntes: "Ponencia 04: Modelado matemático de una neurona, filtrado de datos, apoyo para generar prediagnósticos y colaboración multidisciplinaria."
+      },
+      {
+        diaFiltro: "Jueves 26",
+        claseColor: "dia-jueves",
+        fecha: "Jueves 26 de Noviembre",
+        horario: "09:00 a.m.",
+        modalidad: "Conferencia Magistral - Cancha Techada",
+        titulo: "Construyendo tu ventaja desde cero",
+        ponente: "Adolfo Lazzari",
+        apuntes: "Cuatro pilares: ventaja competitiva, volverte indispensable, detectar una necesidad, y constancia y aprendizaje."
+      }
+    ];
+
+    /* =================================================================
+       2. SELECCIÓN DE ELEMENTOS DEL DOM
+       ================================================================= */
+    const contenedorTimeline = document.getElementById("timeline-contenedor");
+    const botonesFiltro = document.querySelectorAll(".btn-filtro");
+
+    /* =================================================================
+       3. FUNCIÓN PARA DIBUJAR LAS TARJETAS EN PANTALLA
+       ================================================================= */
+    function renderizarTimeline(diaSeleccionado) {
+      // Limpiamos el contenido actual antes de dibujar
+      contenedorTimeline.innerHTML = "";
+
+      // Filtramos el arreglo según el botón presionado
+      const eventosFiltrados = eventosCongreso.filter(function(evento) {
+        if (diaSeleccionado === "todos") {
+          return true; // Muestra todos
+        }
+        return evento.diaFiltro === diaSeleccionado; // Muestra solo el día elegido
+      });
+
+      // Recorremos cada evento filtrado y creamos su HTML con createElement
+      eventosFiltrados.forEach(function(evento, indice) {
+        // Creamos el contenedor principal del ítem
+        const item = document.createElement("article");
+        item.className = `timeline-item ${evento.claseColor}`;
+        // Pequeño retraso escalonado para que aparezcan suavemente
+        item.style.animationDelay = `${indice * 0.08}s`;
+
+        // Estructura interna de la tarjeta
+        item.innerHTML = `
+          <div class="timeline-dot"></div>
+          <div class="card">
+            <div class="card-header">
+              <span class="fecha-tag">${evento.fecha}</span>
+              <span class="horario">🕒 ${evento.horario}</span>
+            </div>
+            <span class="modalidad">📍 ${evento.modalidad}</span>
+            <h3>${evento.titulo}</h3>
+            <p class="ponente">Ponente: <strong>${evento.ponente}</strong></p>
+            
+            <button class="btn-apuntes" type="button">
+              📓 Ver mis apuntes
+            </button>
+            
+            <div class="apuntes-box">
+              <p><strong>Notas clave:</strong> ${evento.apuntes}</p>
+            </div>
+          </div>
+        `;
+
+        // Agregamos la interactividad para desplegar los apuntes
+        const botonApuntes = item.querySelector(".btn-apuntes");
+        const cajaApuntes = item.querySelector(".apuntes-box");
+
+        botonApuntes.addEventListener("click", function() {
+          // Alternamos la clase 'abierto'
+          cajaApuntes.classList.toggle("abierto");
+
+          // Cambiamos el texto del botón según su estado
+          if (cajaApuntes.classList.contains("abierto")) {
+            botonApuntes.textContent = "🔼 Ocultar apuntes";
+          } else {
+            botonApuntes.textContent = "📓 Ver mis apuntes";
+          }
+        });
+
+        // Añadimos el ítem completo al contenedor de la línea del tiempo
+        contenedorTimeline.appendChild(item);
+      });
+    }
+
+    /* =================================================================
+       4. EVENTOS PARA LOS BOTONES DE FILTRO SUPERIORES
+       ================================================================= */
+    botonesFiltro.forEach(function(boton) {
+      boton.addEventListener("click", function() {
+        // Quitamos la clase 'activo' de todos los botones
+        botonesFiltro.forEach(function(btn) {
+          btn.classList.remove("activo");
+        });
+
+        // Se la agregamos únicamente al botón que recibió el clic
+        boton.classList.add("activo");
+
+        // Obtenemos el valor del atributo data-dia y volvemos a dibujar
+        const diaElegido = boton.getAttribute("data-dia");
+        renderizarTimeline(diaElegido);
+      });
+    });
+
+    /* =================================================================
+       5. INICIALIZACIÓN AL CARGAR LA PÁGINA
+       ================================================================= */
+    renderizarTimeline("todos");
+  </script>
+</body>
+</html>
